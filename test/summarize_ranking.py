@@ -86,6 +86,7 @@ def summarize(dirs, pattern, usefulness_metric):
     bucket_diff = defaultdict(list)  
     bucket_rank = defaultdict(list)  
     bucket_memlen = defaultdict(list)
+    files_per_step = defaultdict(int)
  
     n_files_seen = 0
     n_files_used = 0
@@ -155,9 +156,13 @@ def summarize(dirs, pattern, usefulness_metric):
             if isinstance(rmap, dict) and step in rmap:
                 bucket_rank[step].append(float(rmap[step]))
 
-    all_steps = set(bucket_nc) | set(bucket_ne) | set(bucket_diff) | set(bucket_rank) | set(bucket_memlen)
+            # One file may contribute several metrics, or only a memory ratio.
+            if (any(v is not None for v in (nc, ne, n_gemini, n_redundancy))
+                    or step in memlen_by_step or (rmap and step in rmap)):
+                files_per_step[step] += 1
+
     per_step = {}
-    for step in sorted(all_steps, key=_step_sort_key):
+    for step in sorted(files_per_step, key=_step_sort_key):
         per_step[step] = {
             "num_correct_mean": mean(bucket_nc[step]) if bucket_nc[step] else None,
             "num_error_mean": mean(bucket_ne[step]) if bucket_ne[step] else None,
@@ -166,13 +171,7 @@ def summarize(dirs, pattern, usefulness_metric):
             "num_correct_minus_num_error_mean": mean(bucket_diff[step]) if bucket_diff[step] else None,
             "usefulness_rank_mean": mean(bucket_rank[step]) if bucket_rank[step] else None,
             "memory_length_mean": mean(bucket_memlen[step]) if bucket_memlen[step] else None,
-            "count_files": max(
-                len(bucket_nc[step]),
-                len(bucket_ne[step]),
-                len(bucket_diff[step]),
-                len(bucket_rank[step]),
-                len(bucket_memlen[step]),
-            ),
+            "count_files": files_per_step[step],
         }
 
     return {
