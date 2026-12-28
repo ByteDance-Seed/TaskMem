@@ -17,11 +17,11 @@ memory_config = {
 }
 
 class Character:
-    def __init__(self, node_id, face=[], voice=[]):
+    def __init__(self, node_id, face=None, voice=None):
         self.id = node_id
         self.features = {
-            "face": face,
-            "voice": voice
+            "face": [] if face is None else face,
+            "voice": [] if voice is None else voice
         }
     
     def get_similarity(self, q_embs, typ):

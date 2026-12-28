@@ -15,12 +15,12 @@ def unify_face_id(text):
     return replaced_text
 
 class ClipInfo:
-    def __init__(self, faces=[], voices=[], description=[], knowledge=[], global_id=[]):
-        self.faces = faces
-        self.voices = voices
-        self.description = description
-        self.knowledge = knowledge
-        self.global_id = global_id # global id used in memory generation
+    def __init__(self, faces=None, voices=None, description=None, knowledge=None, global_id=None):
+        self.faces = [] if faces is None else faces
+        self.voices = [] if voices is None else voices
+        self.description = [] if description is None else description
+        self.knowledge = [] if knowledge is None else knowledge
+        self.global_id = [] if global_id is None else global_id
         # long-term semantic
         self.face_info = None
         self.voice_info = None
